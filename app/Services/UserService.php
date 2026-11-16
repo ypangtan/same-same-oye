@@ -2674,6 +2674,13 @@ class UserService
     }
 
     public static function isFirstLogin( $user_id ) {
+        // Trial programme ends on 23/11: logins from this date on get no new trial.
+        // Existing trial subscriptions keep running until their end_date.
+        $now = Carbon::now()->timezone( 'Asia/Kuala_Lumpur' );
+        if( $now->gte( Carbon::parse( '2026-11-23', 'Asia/Kuala_Lumpur' )->startOfDay() ) ) {
+            return;
+        }
+
         $user = User::find( $user_id );
         if( $user->is_first_login == 10 ) {
             $user->is_first_login = 20;
