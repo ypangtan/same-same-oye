@@ -172,6 +172,8 @@ class UserNotification extends Model
         'type',
         'is_broadcast',
         'key',
+        'publishing_date',
+        'status',
     ];
 
     protected static $logName = 'user_notifications';
