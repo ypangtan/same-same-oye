@@ -107,7 +107,7 @@ class PopAnnouncementService
                 $endDate = explode( '-', $dates[1] );
                 $end = Carbon::create( $endDate[0], $endDate[1], $endDate[2], 23, 59, 59, 'Asia/Kuala_Lumpur' );
 
-                $model->whereBetween( 'pop_announcements.publishing_date', [ date( 'Y-m-d', $start->timestamp ), date( 'Y-m-d', $end->timestamp ) ] );
+                $model->whereBetween( 'pop_announcements.publishing_date', [ $start->format( 'Y-m-d H:i:s' ), $end->format( 'Y-m-d H:i:s' ) ] );
             } else {
                 $model->whereDate( 'pop_announcements.publishing_date', $request->publishing_date );
             }
@@ -316,7 +316,7 @@ class PopAnnouncementService
         ->selectRaw( 'COALESCE( pop_announcements.publishing_date, pop_announcements.created_at ) as sort_date' )
         ->where( 'status', '10' )
         ->where( function( $q ) {
-            $q->whereNull( 'publishing_date' )->orWhereDate( 'publishing_date', '<=', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' ) );
+            $q->whereNull( 'publishing_date' )->orWhere( 'publishing_date', '<=', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' )->format( 'Y-m-d H:i:s' ) );
         } )
         ->orderBy( 'sort_date', 'DESC' )
         ->get();
