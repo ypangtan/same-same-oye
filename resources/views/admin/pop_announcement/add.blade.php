@@ -139,8 +139,9 @@ window.cke_element = [ 'pop_announcement_create_en_text', 'pop_announcement_crea
             fileID = '';
 
         flatpickr( fc + '_publishing_date', {
-            
-            dateFormat: 'Y-m-d',
+            enableTime: true,
+            time_24hr: true,
+            dateFormat: 'Y-m-d H:i',
             disableMobile: true,
             allowInput: true,
         } );

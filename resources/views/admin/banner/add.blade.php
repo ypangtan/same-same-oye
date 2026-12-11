@@ -69,6 +69,10 @@
         <h5 class="card-title mb-4">{{ __( 'template.general_info' ) }}</h5>
         @can( 'add banners' )
         <div class="mb-3">
+            <label class="form-label" for="{{ $banner_create }}_publishing_date">{{ __( 'template.publishing_date' ) }}</label>
+            <input type="text" class="form-control" id="{{ $banner_create }}_publishing_date" placeholder="{{ __( 'template.publishing_date_placeholder' ) }}">
+        </div>
+        <div class="mb-3">
             <label>{{ __( 'banner.image' ) }}</label>
             <div class="dropzone mb-3" id="{{ $banner_create }}_image" style="min-height: 0px;">
                 <div class="dz-message needsclick">
@@ -129,6 +133,14 @@
 
     $(fc + '_cancel').click(() => window.location.href = '{{ route('admin.module_parent.banner.index') }}');
 
+    flatpickr(fc + '_publishing_date', {
+        enableTime: true,
+        time_24hr: true,
+        dateFormat: 'Y-m-d H:i',
+        disableMobile: true,
+        allowInput: true,
+    });
+
     // ✅ Prevent Dropzone from being attached multiple times
     if (Dropzone.instances.length > 0) {
         Dropzone.instances.forEach(dz => dz.destroy()); // Destroy existing Dropzones before initializing
@@ -144,6 +156,9 @@
             addRemoveLinks: true,
             params: {
                 _token: "{{ csrf_token() }}"
+            },
+            sending: function(file, xhr, formData) {
+                formData.append('publishing_date', $(fc + '_publishing_date').val() ?? '');
             },
             success: function(file, response) {
                 if (response.status == 200) {

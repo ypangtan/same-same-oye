@@ -36,7 +36,7 @@ class WebsiteBanner extends Model
     ];
 
     public function getPublishingDateAttribute() {
-        return !empty( $this->attributes['publishing_date'] ) ? Carbon::parse( $this->attributes['publishing_date'] )->format( 'Y-m-d' ) : null;
+        return !empty( $this->attributes['publishing_date'] ) ? Carbon::parse( $this->attributes['publishing_date'] )->format( 'Y-m-d H:i' ) : null;
     }
 
     public function getImagePathAttribute() {
@@ -97,6 +97,8 @@ class WebsiteBanner extends Model
         'image',
         'url',
         'priority',
+        'title',
+        'description',
         'sequence',
         'status',
         'publishing_date',

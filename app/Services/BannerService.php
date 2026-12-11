@@ -59,6 +59,7 @@ class BannerService
                 'sequence' => max( Banner::max( 'sequence' ) + 1, 1 ),
                 'status' => 10,
                 'priority' => 0,
+                'publishing_date' => $request->publishing_date ?: null,
             ]);
 
             // $name = $request->file( 'file' )->getClientOriginalName();
@@ -113,7 +114,7 @@ class BannerService
         try {
             $updateBanner = Banner::find( $request->id );
             $updateBanner->url = $request->url;
-            $updateBanner->publishing_date = $request->publishing_date;
+            $updateBanner->publishing_date = $request->publishing_date ?: null;
             $updateBanner->image = $request->image;
             $updateBanner->save();
 
@@ -426,7 +427,7 @@ class BannerService
     public static function getBanners( $request ) {
         $banners = Banner::where('status', 10)
         ->where( function( $q ) {
-            $q->whereNull( 'publishing_date' )->orWhereDate( 'publishing_date', '<=', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' ) );
+            $q->whereNull( 'publishing_date' )->orWhere( 'publishing_date', '<=', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' )->format( 'Y-m-d H:i:s' ) );
         } )
         ->orderBy( 'sequence' );
 

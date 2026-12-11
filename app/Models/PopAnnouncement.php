@@ -63,7 +63,7 @@ class PopAnnouncement extends Model
     }
 
     public function getPublishingDateAttribute() {
-        return $this->attributes['publishing_date'] ? Carbon::parse( $this->attributes['publishing_date'] )->format( 'Y-m-d' ) : null;
+        return $this->attributes['publishing_date'] ? Carbon::parse( $this->attributes['publishing_date'] )->format( 'Y-m-d H:i' ) : null;
     }
 
     public function getEncryptedIdAttribute() {

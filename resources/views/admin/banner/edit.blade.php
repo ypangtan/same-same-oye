@@ -133,7 +133,9 @@ document.addEventListener( 'DOMContentLoaded', function() {
     } );
 
     flatpickr( de + '_publishing_date', {
-        dateFormat: 'Y-m-d',
+        enableTime: true,
+        time_24hr: true,
+        dateFormat: 'Y-m-d H:i',
         disableMobile: true,
         allowInput: true,
     } );
