@@ -44,6 +44,8 @@ return [
         'admin_path' => env( 'ADMIN_PATH' ),
         'api' => env( 'API_URL' ),
         'crm' => env( 'CRM_URL' ),
+        // Public website; share pages and their og:image URLs are built from this, never from APP_URL
+        'web' => env( 'WEB_URL', 'https://samasamaoye.com' ),
     ],
 
     'app' => [
