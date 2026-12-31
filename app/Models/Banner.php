@@ -32,6 +32,7 @@ class Banner extends Model
         'sequence',
         'status',
         'publishing_date',
+        'end_date',
     ];
 
     public function getPublishingDateAttribute() {
@@ -80,6 +81,15 @@ class Banner extends Model
         }
     }
 
+    public function getEndDateAttribute() {
+        return !empty( $this->attributes['end_date'] ) ? Carbon::parse( $this->attributes['end_date'] )->format( 'Y-m-d H:i' ) : null;
+    }
+
+    // end_date is stored as Asia/Kuala_Lumpur wall-clock, same as publishing_date
+    public function hasEnded() {
+        return $this->end_date && Carbon::parse( $this->end_date, 'Asia/Kuala_Lumpur' )->isPast();
+    }
+
     public function getEncryptedIdAttribute() {
         return Helper::encode( $this->attributes['id'] );
     }
@@ -101,6 +111,7 @@ class Banner extends Model
         'sequence',
         'status',
         'publishing_date',
+        'end_date',
     ];
 
     protected static $logName = 'banners';

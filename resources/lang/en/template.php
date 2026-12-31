@@ -227,4 +227,6 @@ return [
 
     'publishing_date' => 'Publishing Date',
     'publishing_date_placeholder' => 'Leave empty to publish immediately',
+    'end_date' => 'End Date',
+    'end_date_placeholder' => 'Leave empty for no end date',
 ];

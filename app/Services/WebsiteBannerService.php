@@ -89,11 +89,14 @@ class WebsiteBannerService
         $validator = Validator::make( $request->all(), [
             'image' => [ 'required' ],
             'url' => [ 'nullable' ],
+            'end_date' => array_merge( [ 'nullable', 'date' ], $request->publishing_date ? [ 'after:publishing_date' ] : [] ),
         ] );
 
         $attributeName = [
             'image' => __( 'banner.image' ),
             'url' => __( 'banner.url' ),
+            'end_date' => __( 'template.end_date' ),
+            'publishing_date' => __( 'template.publishing_date' ),
         ];
 
         foreach( $attributeName as $key => $aName ) {
@@ -108,6 +111,7 @@ class WebsiteBannerService
             $updateWebsiteBanner = WebsiteBanner::find( $request->id );
             $updateWebsiteBanner->url = $request->url;
             $updateWebsiteBanner->publishing_date = $request->publishing_date ?: null;
+            $updateWebsiteBanner->end_date = $request->end_date ?: null;
             $updateWebsiteBanner->image = $request->image;
             $updateWebsiteBanner->save();
 
@@ -359,6 +363,11 @@ class WebsiteBannerService
             $updateWebsiteBanner = WebsiteBanner::find( $request->id );
             $updateWebsiteBanner->status = $updateWebsiteBanner->status == 10 ? 30 : 10;
 
+            // Re-activating after the end date: drop it, otherwise the item would be suspended again straight away
+            if ( $updateWebsiteBanner->status == 10 && $updateWebsiteBanner->hasEnded() ) {
+                $updateWebsiteBanner->end_date = null;
+            }
+
             $updateWebsiteBanner->save();
             DB::commit();
 
@@ -435,6 +444,9 @@ class WebsiteBannerService
         $website_banners = WebsiteBanner::where('status', 10)
         ->where( function( $q ) {
             $q->whereNull( 'publishing_date' )->orWhere( 'publishing_date', '<=', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' )->format( 'Y-m-d H:i:s' ) );
+        } )
+        ->where( function( $q ) {
+            $q->whereNull( 'end_date' )->orWhere( 'end_date', '>', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' )->format( 'Y-m-d H:i:s' ) );
         } )
         ->orderBy( 'sequence' );
 

@@ -97,10 +97,13 @@ class BannerService
 
         $validator = Validator::make( $request->all(), [
             'url' => [ 'nullable' ],
+            'end_date' => array_merge( [ 'nullable', 'date' ], $request->publishing_date ? [ 'after:publishing_date' ] : [] ),
         ] );
 
         $attributeName = [
             'url' => __( 'banner.url' ),
+            'end_date' => __( 'template.end_date' ),
+            'publishing_date' => __( 'template.publishing_date' ),
         ];
 
         foreach( $attributeName as $key => $aName ) {
@@ -115,6 +118,7 @@ class BannerService
             $updateBanner = Banner::find( $request->id );
             $updateBanner->url = $request->url;
             $updateBanner->publishing_date = $request->publishing_date ?: null;
+            $updateBanner->end_date = $request->end_date ?: null;
             $updateBanner->image = $request->image;
             $updateBanner->save();
 
@@ -352,6 +356,11 @@ class BannerService
             $updateBanner = Banner::find( $request->id );
             $updateBanner->status = $updateBanner->status == 10 ? 30 : 10;
 
+            // Re-activating after the end date: drop it, otherwise the item would be suspended again straight away
+            if ( $updateBanner->status == 10 && $updateBanner->hasEnded() ) {
+                $updateBanner->end_date = null;
+            }
+
             $updateBanner->save();
             DB::commit();
 
@@ -428,6 +437,9 @@ class BannerService
         $banners = Banner::where('status', 10)
         ->where( function( $q ) {
             $q->whereNull( 'publishing_date' )->orWhere( 'publishing_date', '<=', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' )->format( 'Y-m-d H:i:s' ) );
+        } )
+        ->where( function( $q ) {
+            $q->whereNull( 'end_date' )->orWhere( 'end_date', '>', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' )->format( 'Y-m-d H:i:s' ) );
         } )
         ->orderBy( 'sequence' );
 
