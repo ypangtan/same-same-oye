@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ApiController;
 use App\Http\Controllers\Admin\AppStoreWebhookController;
 use App\Http\Controllers\Admin\WebhookController;
+use App\Http\Controllers\ShareController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\Calculation\Web;
@@ -116,6 +117,15 @@ Route::get('apple-app-site-association', function () {
         ['Content-Type' => 'application/json']
     );
 });
+
+// Share page with per-playlist / per-song link preview (served on samasamaoye.com via nginx)
+Route::get( 'share-image/{type}/{hash}', [ ShareController::class, 'image' ] )
+    ->where( 'type', 'playlist|item' )
+    ->name( 'share.image' );
+
+Route::get( '{type}/share', [ ShareController::class, 'show' ] )
+    ->where( 'type', '[a-z0-9\-]+' )
+    ->name( 'share.show' );
 
 Route::get('{any}/share', function (Request $request, $any) {
     return redirect(config('app.url') . '/download');

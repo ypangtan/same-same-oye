@@ -30,9 +30,14 @@
                     <div class="invalid-feedback"></div>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-3">
                     <label class="form-label" for="{{ $website_banner_edit }}_publishing_date">{{ __( 'template.publishing_date' ) }}</label>
                     <input type="text" class="form-control" id="{{ $website_banner_edit }}_publishing_date" placeholder="{{ __( 'template.publishing_date_placeholder' ) }}">
+                    <div class="invalid-feedback"></div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="{{ $website_banner_edit }}_end_date">{{ __( 'template.end_date' ) }}</label>
+                    <input type="text" class="form-control" id="{{ $website_banner_edit }}_end_date" placeholder="{{ __( 'template.end_date_placeholder' ) }}">
                     <div class="invalid-feedback"></div>
                 </div>
 
@@ -72,6 +77,10 @@ document.addEventListener( 'DOMContentLoaded', function() {
 
             if ( response.publishing_date ) {
                 $( de + '_publishing_date' ).val( response.publishing_date );
+            }
+
+            if ( response.end_date ) {
+                $( de + '_end_date' ).val( response.end_date );
             }
 
             imagePath = response.image_url;
@@ -131,7 +140,7 @@ document.addEventListener( 'DOMContentLoaded', function() {
         }
     } );
 
-    flatpickr( de + '_publishing_date', {
+    flatpickr( de + '_publishing_date, ' + de + '_end_date', {
         enableTime: true,
         time_24hr: true,
         dateFormat: 'Y-m-d H:i',
@@ -141,6 +150,8 @@ document.addEventListener( 'DOMContentLoaded', function() {
 
     $( de + '_submit' ).click( function() {
 
+        resetInputValidation();
+
         $( 'body' ).loading( { message: '{{ __( 'template.loading' ) }}' } );
 
         let formData = new FormData();
@@ -148,6 +159,7 @@ document.addEventListener( 'DOMContentLoaded', function() {
         formData.append( 'image', fileID ?? '' );
         formData.append( 'url', $( de + '_url' ).val() ?? '' );
         formData.append( 'publishing_date', $( de + '_publishing_date' ).val() ?? '' );
+        formData.append( 'end_date', $( de + '_end_date' ).val() ?? '' );
         formData.append( '_token', '{{ csrf_token() }}' );
 
         $.ajax( {

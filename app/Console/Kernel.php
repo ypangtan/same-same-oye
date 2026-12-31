@@ -37,6 +37,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('radio:snapshot-listeners')->everyFiveMinutes();
         
         $schedule->command('radio:sync-listeners')->everyMinute()->withoutOverlapping();
+        
+        $schedule->command('banners:suspend-ended')->timezone( 'Asia/Kuala_Lumpur' )->everyMinute();
     }
 
     /**

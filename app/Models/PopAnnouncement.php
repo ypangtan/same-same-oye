@@ -28,6 +28,7 @@ class PopAnnouncement extends Model
         'zh_text',
         'status',
         'publishing_date',
+        'end_date',
     ];
 
     public function getImagePathAttribute() {
@@ -66,6 +67,15 @@ class PopAnnouncement extends Model
         return $this->attributes['publishing_date'] ? Carbon::parse( $this->attributes['publishing_date'] )->format( 'Y-m-d H:i' ) : null;
     }
 
+    public function getEndDateAttribute() {
+        return !empty( $this->attributes['end_date'] ) ? Carbon::parse( $this->attributes['end_date'] )->format( 'Y-m-d H:i' ) : null;
+    }
+
+    // end_date is stored as Asia/Kuala_Lumpur wall-clock, same as publishing_date
+    public function hasEnded() {
+        return $this->end_date && Carbon::parse( $this->end_date, 'Asia/Kuala_Lumpur' )->isPast();
+    }
+
     public function getEncryptedIdAttribute() {
         return Helper::encode( $this->attributes['id'] );
     }
@@ -83,6 +93,7 @@ class PopAnnouncement extends Model
         'zh_text',
         'status',
         'publishing_date',
+        'end_date',
     ];
 
     protected static $logName = 'pop_announcements';

@@ -223,6 +223,7 @@ class PopAnnouncementService
             'image' => [ 'required' ],
             'en_text' => [ 'nullable' ],
             'zh_text' => [ 'nullable' ],
+            'end_date' => array_merge( [ 'nullable', 'date' ], $request->publishing_date ? [ 'after:publishing_date' ] : [] ),
         ] );
 
         $attributeName = [
@@ -232,6 +233,8 @@ class PopAnnouncementService
             'zh_text' => __( 'announcement.text' ),
             'image' => __( 'announcement.image' ),
             'url' => __( 'announcement.url' ),
+            'end_date' => __( 'template.end_date' ),
+            'publishing_date' => __( 'template.publishing_date' ),
         ];
 
         foreach( $attributeName as $key => $aName ) {
@@ -255,6 +258,7 @@ class PopAnnouncementService
             $updaterank->en_text = $request->en_text;
             $updaterank->zh_text = $request->zh_text;
             $updaterank->publishing_date = $request->publishing_date ?: null;
+            $updaterank->end_date = $request->end_date ?: null;
             $updaterank->save();
 
             DB::commit();
@@ -281,6 +285,12 @@ class PopAnnouncementService
 
         $updaterank = PopAnnouncement::find( $request->id );
         $updaterank->status = $request->status;
+
+        // Re-activating after the end date: drop it, otherwise the item would be suspended again straight away
+        if ( $updaterank->status == 10 && $updaterank->hasEnded() ) {
+            $updaterank->end_date = null;
+        }
+
         $updaterank->save();
 
         return response()->json( [
@@ -317,6 +327,9 @@ class PopAnnouncementService
         ->where( 'status', '10' )
         ->where( function( $q ) {
             $q->whereNull( 'publishing_date' )->orWhere( 'publishing_date', '<=', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' )->format( 'Y-m-d H:i:s' ) );
+        } )
+        ->where( function( $q ) {
+            $q->whereNull( 'end_date' )->orWhere( 'end_date', '>', Carbon::now()->timezone( 'Asia/Kuala_Lumpur' )->format( 'Y-m-d H:i:s' ) );
         } )
         ->orderBy( 'sort_date', 'DESC' )
         ->get();
